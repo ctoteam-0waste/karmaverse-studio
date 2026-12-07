@@ -54,6 +54,41 @@ export function tagLinks(text: string, piece: Piece): string {
   return text.replace(/https?:\/\/[^\s<>"']+/g, (raw) => tagOne(raw, piece));
 }
 
+/**
+ * One smart link for the app: karmaverse.earth/app opens the App Store on an
+ * iPhone, Google Play on Android and the website anywhere else. It passes its
+ * UTM tags on (to Play's install referrer and to the website).
+ */
+export const APP_LINK = "https://karmaverse.earth/app";
+const APP_LINK_RE = /karmaverse\.earth\/app\b/i;
+/** Old "where to get the app" lines, replaced by the smart link. */
+const OLD_STORE_LINE = /\b(app store|google play|play store)\b/i;
+const VIDEO_FORMATS = new Set(["reel", "short", "long-video"]);
+
+export function isVideoPiece(piece: Pick<ContentPiece, "format" | "mediaUrls">): boolean {
+  return VIDEO_FORMATS.has(piece.format) || /\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(piece.mediaUrls[0] ?? "");
+}
+
+/**
+ * Video posts always end with the app link (before a closing hashtag block).
+ * Lines that list the stores by name are swapped for it. Instagram captions
+ * can't hold clickable links, so there it is the short, untagged form.
+ */
+export function withAppLink(text: string, piece: Pick<ContentPiece, "platform" | "format" | "mediaUrls">): string {
+  if (!isVideoPiece(piece) || piece.format === "story" || APP_LINK_RE.test(text)) return text;
+  const ig = piece.platform === "instagram";
+  const line = ig ? "📲 Get KarmaVerse: karmaverse.earth/app (link in bio)" : `📲 Get KarmaVerse: ${APP_LINK}`;
+  const lines = text.trimEnd().split("\n");
+  const kept = lines.filter((l) => !OLD_STORE_LINE.test(l) && !(ig && /^\s*\W*\s*link in bio\W*$/i.test(l)));
+  // Put it before a trailing block of hashtag-only lines.
+  let at = kept.length;
+  while (at > 0 && (/^\s*$/.test(kept[at - 1]!) || /^\s*(#\S+\s*)+$/.test(kept[at - 1]!))) at--;
+  if (at === kept.length) return [...kept, "", line].join("\n").replace(/^\n+/, "");
+  const head = kept.slice(0, at).join("\n").trimEnd();
+  const tail = kept.slice(at).join("\n").trim();
+  return [head, line, tail].filter(Boolean).join("\n\n");
+}
+
 /** The tagged link to put in the Instagram bio (or any profile link). */
 export function bioLink(site: string, platform: string): string {
   const url = new URL(site);

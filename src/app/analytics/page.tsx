@@ -12,7 +12,7 @@ import { addMetricAction, deleteMetricAction, importCsvAction, syncMetricsAction
 import { READ_SCOPES } from "@/lib/metrics/sync";
 import { clickRate } from "@/lib/metrics/account";
 import { visitsByPost, websiteConfigured, type WebsiteEnv } from "@/lib/website/google";
-import { bioLink } from "@/lib/publishing/utm";
+import { APP_LINK, bioLink } from "@/lib/publishing/utm";
 import type { AccountStat } from "@/lib/schemas";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -231,7 +231,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
       ) : null}
       <p className="muted" style={{ fontSize: "0.85rem" }}>
         Links to karmaverse.earth, 0waste.co.in and the Play Store in posts are tagged automatically (utm_source = platform, utm_content = post), so each visit is credited to its post.
-        Instagram captions can&apos;t have links. Put this tagged link in the Instagram bio: <code>{bioLink(brand.website || "https://karmaverse.earth", "instagram")}</code>
+        Instagram captions can&apos;t have links. Put this tagged link in the Instagram bio: <code>{bioLink(APP_LINK, "instagram")}</code>
       </p>
 
       <h2 className="section-title">Each platform</h2>

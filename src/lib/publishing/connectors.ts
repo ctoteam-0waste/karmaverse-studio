@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { X_MAX, xLength } from "../agents/content";
-import { tagLinks } from "./utm";
+import { tagLinks, withAppLink } from "./utm";
 
 const log = logger("connectors");
 
@@ -119,7 +119,10 @@ function placeholderProblems(piece: ContentPiece): string[] {
 
 /** Post text for feed platforms: caption, then hashtags not already in it. */
 export function postText(piece: ContentPiece): string {
-  const body = tagLinks(piece.caption.trim() || piece.hook.trim(), piece);
+  const text = piece.caption.trim() || piece.hook.trim();
+  const linked = withAppLink(text, piece);
+  // X has a hard length limit: only add the link when it still fits.
+  const body = tagLinks(piece.platform === "x" && xLength(linked) > X_MAX ? text : linked, piece);
   const extra = piece.hashtags.filter((h) => !body.toLowerCase().includes(h.toLowerCase()));
   return extra.length ? `${body}\n\n${extra.join(" ")}` : body;
 }
@@ -490,7 +493,7 @@ const youtube: Connector = {
     const video = await download(deps, piece.mediaUrls[0]!);
     const isShort = piece.format === "short";
     const tags = [...new Set(piece.hashtags.map((h) => h.replace(/^#/, "")))];
-    const description = [tagLinks(piece.description.trim(), piece), piece.hashtags.join(" ")].filter(Boolean).join("\n\n");
+    const description = [tagLinks(withAppLink(piece.description.trim(), piece), piece), piece.hashtags.join(" ")].filter(Boolean).join("\n\n");
     // Native scheduling: upload as private with publishAt, and YouTube makes it public at that time.
     const privacy = opts.publishAt ? "private" : deps.env.YOUTUBE_PRIVACY?.trim() || "public";
     const publishAt = opts.publishAt ? { publishAt: opts.publishAt.toISOString() } : {};
