@@ -98,7 +98,7 @@ const POST_FIELDS = '"hook":"...","caption":"...","description":"...","keywords"
 
 const VIDEO_SHAPE: Record<VideoSeries, string> = {
   news: '{"headline":"the story in under 14 words","source":"publication name","points":["what it means for an ordinary household, under 16 words"],"action":"one thing viewers can do today","question":"a question for the comments"}',
-  quiz: '{"hook":"a challenge line, e.g. Only 1 in 10 get this right!","question":"the quiz question","options":["A","B","C"],"answer":1,"explain":"why, in one short sentence"}',
+  quiz: '{"hook":"a challenge line, e.g. Only 1 in 10 get this right!","question":"the quiz question","options":["A","B","C"],"answer":"position of the right option counting from 0 (0 = first, 1 = second, 2 = third)","explain":"why, in one short sentence"}',
   myth: '{"hook":"e.g. 2 myths about X you still believe","pairs":[{"myth":"the myth as people say it","fact":"the correct fact, simply"}]}',
   hack: '{"hook":"e.g. Cut your electricity bill in 3 steps","steps":["step 1","step 2","step 3"],"payoff":"the result, in a few words"}',
   cartoon: '{"story":"garmi","title_small":"small top title (Hinglish)","title_big":"BIG TITLE (2-3 words)","headline":"(battery story only) TV headline","happy_1":"(battery/subah/plastic) first big word line","happy_2":"second big word line","lines":[{"say":"Hindi in Devanagari, spoken","sub":"the same line in Hinglish (Latin letters) for subtitles"}]}',
@@ -108,7 +108,7 @@ const SERIES_RULES: Record<VideoSeries, string> = {
   news:
     "SERIES: Daily climate news (20-30 seconds). Report ONLY what the headline below says; never add numbers, names or claims that are not in it. Explain in plain words what it means for an ordinary family in India and one thing they can do today. Credit the source by name in the caption (e.g. 'Source: The Hindu'). On YouTube also put the link on its own line at the end of the description; on Instagram and Facebook do not paste the link (it isn't clickable there). Calm, factual, no fear-mongering, no politics or blame.",
   quiz:
-    "SERIES: Quiz (about 25 seconds). One multiple-choice question on everyday sustainability (waste sorting, energy, water, food, transport, climate basics) whose answer is common knowledge and certain. Exactly three short options; only one is right. The caption asks people to comment their answer BEFORE watching to the end, without giving it away.",
+    "SERIES: Quiz (about 25 seconds). One multiple-choice question on everyday sustainability (waste sorting, energy, water, food, transport, climate basics) whose answer is common knowledge and certain. Exactly three short options; only one is right. The answer number counts from 0, so 1 means the second option. The caption asks people to comment their answer BEFORE watching to the end, without giving it away.",
   myth:
     "SERIES: Myth vs fact (20-25 seconds). One or two myths people in India commonly believe about the topic, each busted with a simple, certain fact (no statistics unless they are in the verified facts). Friendly, never mocking.",
   hack:
